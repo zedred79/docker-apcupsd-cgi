@@ -10,6 +10,7 @@ on:
       - 'README.md'
       - '*.service'
       - 'rebuild.sh'
+      - '.github/dependabot.yml'
   schedule:
     - cron: '17 4 * * 1'   # every Monday 04:17 UTC
   workflow_dispatch:
@@ -66,3 +67,16 @@ jobs:
             docker tag ${{ env.IMAGE }}:test ${{ env.IMAGE }}:$t
             docker push ${{ env.IMAGE }}:$t
           done
+
+  # GitHub disables scheduled workflows of public repositories after 60 days without
+  # repository activity: re-enabling the workflow on each run resets that countdown.
+  keepalive:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the weekly schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/docker-publish.yml/enable"

@@ -101,6 +101,8 @@ runs a smoke test (`multimon.cgi` must answer) and pushes the tags `latest` and 
 - every Monday at 04:17 UTC, to pick up Debian security updates;
 - on demand: `gh workflow run docker-publish.yml` or *Actions → Docker publish → Run workflow*.
 
+GitHub disables scheduled workflows after 60 days without repository activity; the `keepalive` job re-enables the workflow on each scheduled or manual run to prevent it. Dependabot opens a pull request when a newer version of the actions used is available.
+
 In a fork set the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (a Docker Hub access token with Read & Write permission) and change `IMAGE` in the workflow:
 ```
 gh secret set DOCKERHUB_USERNAME --body your_dockerhub_user
